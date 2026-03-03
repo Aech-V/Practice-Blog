@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practice Blog</title>
+    <style>
+        :root {
+            --bg-paper: #F9F7F3;       
+            --text-main: #2C3E50;      
+            --text-muted: #7F8C8D;     
+            --accent-color: #D35400;   
+            --divider-line: #E5E0D8;   
+        }
+
+        body {
+            background-color: var(--bg-paper);
+            color: var(--text-main);
+            font-family: 'Merriweather', 'Georgia', serif; 
+            line-height: 1.8;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center; 
+        }
+
+        .container {
+            max-width: 800px; 
+            width: 100%;
+            padding: 40px 20px;
+            box-sizing: border-box;
+        }
+        /* Use this to force html to preserve paragraphs added to the blog's post content */
+        #single-post .content p,
+        .blog-preview p:last-of-type {
+            white-space: pre-wrap; 
+        }
+
+        h2 {
+            font-family: 'Playfair Display', 'Times New Roman', serif;
+            font-size: 2.5rem;
+            color: var(--text-main);
+            margin-top: 40px; 
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+
+        .blog-meta {
+            font-family: 'Inter', 'Helvetica Neue', sans-serif;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        img {
+            width: 100%;
+            height: auto;
+            max-height: 450px; 
+            object-fit: cover; 
+            border-radius: 8px; 
+            margin: 10px 0 20px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+        }
+
+        .primary-btn {
+            background-color: transparent;
+            color: var(--accent-color);
+            border: 2px solid var(--accent-color);
+            padding: 10px 20px;
+            font-family: 'Inter', sans-serif;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .primary-btn:hover {
+            background-color: var(--accent-color);
+            color: var(--bg-paper);
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 0;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            color: var(--accent-color);
+            text-decoration: underline;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-family: 'Inter', sans-serif;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--text-main);
+        }
+
+        .form-group input, 
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--divider-line);
+            border-radius: 4px;
+            background-color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            box-sizing: border-box;
+            color: var(--text-main);
+        }
+
+        .form-group input:focus, 
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 5px rgba(211, 84, 0, 0.2);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+        }
+
+        .blog-preview {
+            border-bottom: 1px solid var(--divider-line);
+            margin-bottom: 40px;
+        }
+
+        .header-controls {
+            display: flex;
+            justify-content: flex-end;
+            border-bottom: 1px solid var(--divider-line);
+            padding-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <div id="blog-list">
+            <div class="header-controls">
+                <button class="primary-btn" onclick="showCreateForm()">+ Write an Article</button>
+            </div>
+            <div id="blog-list-content"></div>
+        </div>
+
+        <div id="single-post" style="display: none;"></div>
+
+        <div id="create-post-view" style="display: none;">
+                <div class="form-header">
+                    <button class="back-btn" onclick="goBack()">&larr; Cancel</button>
+                    <h2 class="form-title">Write a New Article</h2>
+                    <div class="spacer"></div> 
+                </div>
+            
+            <form id="new-post-form" onsubmit="submitPost(event)">
+                <div class="form-group">
+                    <label for="post-title">Title</label>
+                    <input type="text" id="post-title" required placeholder="Enter an engaging title">
+                </div>
+                
+                <div class="form-group">
+                    <label for="post-author">Author Name</label>
+                    <input type="text" id="post-author" required placeholder="John Doe">
+                </div>
+                
+                <div class="form-group">
+                    <label for="post-thumbnail">Thumbnail Image URL</label>
+                    <input type="url" id="post-thumbnail" required placeholder="https://example.com/image.jpg">
+                </div>
+                
+                <div class="form-group">
+                    <label for="post-read-time">Read Time (in minutes)</label>
+                    <input type="number" id="post-read-time" required placeholder="5" min="1">
+                </div>
+                
+                <div class="form-group">
+                    <label for="post-excerpt">Short Excerpt (Shows on home page)</label>
+                    <textarea id="post-excerpt" rows="3" required placeholder="A brief summary of your article..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="post-content">Full Article Content</label>
+                    <textarea id="post-content" rows="10" required placeholder="Write your masterpiece here..."></textarea>
+                </div>
+                
+                <button type="submit" class="primary-btn" id="publish-btn">Publish Article</button>
+            </form>
+        </div>
+
+    </div>
+</body>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-analytics.js";
+    import { getFirestore, collection, getDocs, addDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyD4O7cejwSFArlyPLLEwkLv01cJyFYBaEQ",
+        authDomain: "practice-blog-8a920.firebaseapp.com",
+        projectId: "practice-blog-8a920",
+        storageBucket: "practice-blog-8a920.firebasestorage.app",
+        messagingSenderId: "176294611787",
+        appId: "1:176294611787:web:0c1d4844864dc25b9b36ce",
+        measurementId: "G-NB7JVS84MT"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const db = getFirestore(app);
+    const colRef = collection(db, "practiceBlog");
+
+    const blogContentsArray = [];
+
+    async function getAllContents(){
+        try{
+            //Empty the array before fetching so we don't duplicate old posts
+            blogContentsArray.length = 0; 
+            
+            //Create a specialized query that sorts by the 'date' field in descending order
+            const q = query(colRef, orderBy("date", "desc"));
+
+            //Fetch the documents using the new query instead of the raw collection reference
+            const querySnapShot = await getDocs(q);
+
+            //Loop through the results and push them into the array
+            querySnapShot.forEach((doc) => {
+                const data = { id: doc.id, ...doc.data() };
+                blogContentsArray.push(data);
+            });
+            displayAllContents();
+        }catch(error){
+            console.log("Error fetching blogs:", error);
+        }
+    }
+
+    // Create a function that loops through the array and creates HTML for each blog post, then injects it into the page
+    function displayAllContents(){
+        let display = document.getElementById("blog-list-content");
+        let htmlContent = ""; 
+
+        blogContentsArray.forEach((blog) => {
+            let formattedDate = "Recently";
+            // Check if the date exists AND if it has the toDate method (serverTimestamps take a split second to resolve)
+            if (blog.date && typeof blog.date.toDate === 'function') {
+                formattedDate = blog.date.toDate().toLocaleString();
+            }
+
+            htmlContent += `
+                <article class="blog-preview">
+                    <h2>${blog.title}</h2>
+                    <p class="blog-meta">Author: ${blog.author} &nbsp;|&nbsp; Published: ${formattedDate}</p>
+                    <img src="${blog.thumbnail}" alt="Blog Thumbnail" />
+                    <p>${blog.postExcerpt}</p>
+                    <button class="primary-btn" style="margin-bottom: 60px;" onclick="viewSinglePost('${blog.id}')">Read Full Article</button>
+                </article>
+            `;
+        });
+
+        display.innerHTML = htmlContent;
+    }
+
+    window.viewSinglePost = function(blogId) {
+        const selectedBlog = blogContentsArray.find(blog => blog.id === blogId);
+
+        let formattedDate = "Recently";
+        if (selectedBlog.date && typeof selectedBlog.date.toDate === 'function') {
+            formattedDate = selectedBlog.date.toDate().toLocaleString();
+        }
+
+        let singleView = document.getElementById("single-post");
+
+        singleView.innerHTML = `
+            <button class="back-btn" onclick="goBack()">&larr; Back to all articles</button>
+            <article class="full-post">
+                <h2>${selectedBlog.title}</h2>
+                <p class="blog-meta">Author: ${selectedBlog.author} &nbsp;|&nbsp; Published: ${formattedDate} &nbsp;|&nbsp; Read Time: ${selectedBlog.readTime}</p>
+                <img src="${selectedBlog.thumbnail}" alt="Blog Thumbnail" />
+                <div class="content">
+                    <p>${selectedBlog.content}</p>
+                </div>
+            </article>
+        `;
+
+        document.getElementById("blog-list").style.display = "none";
+        document.getElementById("create-post-view").style.display = "none";
+        singleView.style.display = "block";
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.showCreateForm = function() {
+        document.getElementById("blog-list").style.display = "none";
+        document.getElementById("single-post").style.display = "none";
+        document.getElementById("create-post-view").style.display = "block";
+    };
+
+    window.goBack = function() {
+        document.getElementById("single-post").style.display = "none";
+        document.getElementById("create-post-view").style.display = "none";
+        document.getElementById("blog-list").style.display = "block";
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.submitPost = async function(event) {
+        //Prevent the page from refreshing when the form is submitted
+        event.preventDefault(); 
+        
+        const publishBtn = document.getElementById("publish-btn");
+        publishBtn.innerText = "Publishing..."; // Give the user visual feedback
+        publishBtn.disabled = true; // Prevent double-clicking
+
+        //Gather all the data from the input fields
+        const newPostData = {
+            title: document.getElementById('post-title').value,
+            author: document.getElementById('post-author').value,
+            thumbnail: document.getElementById('post-thumbnail').value,
+            readTime: Number(document.getElementById('post-read-time').value),
+            postExcerpt: document.getElementById('post-excerpt').value,
+            content: document.getElementById('post-content').value,
+            //Let Firebase handle the exact time
+            date: serverTimestamp() 
+        };
+
+        try {
+            //Send the new object to the database
+            await addDoc(colRef, newPostData);
+            
+            //Clean up and reset
+            document.getElementById("new-post-form").reset(); // Erase the form fields
+            alert("Article published successfully!");
+            
+            //Refresh the data and go back to the home screen
+            await getAllContents(); 
+            goBack();
+            
+        } catch (error) {
+            console.error("Error adding document: ", error);
+            alert("Failed to publish. Please check your connection.");
+        } finally {
+            //Ensure the button goes back to normal whether it succeeds or fails
+            publishBtn.innerText = "Publish Article";
+            publishBtn.disabled = false;
+        }
+    };
+
+    //Initial Load
+    getAllContents();
+</script>
+</html>
